@@ -9,7 +9,9 @@ sed -i 's|^mozilla\/DST_Root_CA_X3\.crt|!mozilla/DST_Root_CA_X3.crt|' /etc/ca-ce
 update-ca-certificates --fresh
 
 # Install Tailscale Repository
-source /opt/vyatta/etc/functions/script-template
+# script-template needs bash (shopt, aliases). /bin/sh is bash on EdgeOS, and
+# expand_aliases makes its run/configure aliases work on the lines after this.
+. /opt/vyatta/etc/functions/script-template
 # Check if repository is already installed
 installed=$(run show configuration commands | grep -c 'set system package repository tailscale' || true)
 
