@@ -107,6 +107,24 @@ sudo apt-get install tailscale=X.Y.Z
 
 Where `X.Y.Z` is the version you want. This also works for downgrading.
 
+**Note for MIPS routers (ER-X and others):** Tailscale 1.96.2 crashes at
+startup with a segmentation violation on MIPS. Upstream fixed this in 1.96.4
+([tailscale/tailscale#19039](https://github.com/tailscale/tailscale/issues/19039)),
+so you don't need to pin an older release. Avoid 1.96.2 if you install a
+specific version.
+
+**Note for ER-X upgrades:** The cleanup in `post-config.d/tailscale.sh` runs
+only when Tailscale is being installed, not when you upgrade by hand. Each new
+package needs tens of MB free on `/` while it unpacks. If an upgrade fails with
+`No space left on device`, free space first and then retry:
+
+```sh
+sudo apt-get clean
+sudo rm -f /config/data/firstboot/install-packages/tailscale*.deb
+delete system image
+df -h /
+```
+
 **Note for ER-X (EdgeOS 3.0+):** Due to limited flash storage, the
 `post-config.d/tailscale.sh` script automatically cleans up old packages and the backup system image. You do not need to manually copy `.deb` packages to
 `/config/data/firstboot/install-packages` — the script installs directly from
