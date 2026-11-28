@@ -6,17 +6,13 @@ This was originally inspired by [lg](https://github.com/lg)'s [gist](https://gis
 
 **EdgeOS 3.0+ Note:** The scripts have been updated to handle the limited flash storage on ER-X routers. The `firstboot.d/tailscale.sh` script now automates several steps that were previously done manually, including installing the Tailscale repository, creating directories, configuring systemd units, and fixing certificate issues. The `post-config.d/tailscale.sh` script conserves space by removing old packages, cleaning the apt cache, and deleting the backup system image before installing Tailscale.
 
-> **Installing from the Dude4Linux fork?** The EdgeOS 3.0+ changes live on the
+> **About this fork:** This is the
 > [`EdgeOS_3xx` branch](https://github.com/Dude4Linux/tailscale-edgeos/tree/EdgeOS_3xx)
-> of [Dude4Linux/tailscale-edgeos](https://github.com/Dude4Linux/tailscale-edgeos)
-> and have not been merged upstream yet. The `curl` commands below download from
-> `jamesog/tailscale-edgeos/main`, which does not include them. Replace
-> `jamesog/tailscale-edgeos/main` with `Dude4Linux/tailscale-edgeos/EdgeOS_3xx`
-> in each URL, for example:
->
-> ```sh
-> curl -o /config/scripts/firstboot.d/tailscale.sh https://raw.githubusercontent.com/Dude4Linux/tailscale-edgeos/EdgeOS_3xx/firstboot.d/tailscale.sh
-> ```
+> of [Dude4Linux/tailscale-edgeos](https://github.com/Dude4Linux/tailscale-edgeos),
+> a fork of [jamesog/tailscale-edgeos](https://github.com/jamesog/tailscale-edgeos)
+> with EdgeOS 3.0+ and ER-X support. Upstream has not merged these changes yet, so
+> the `curl` commands below download the scripts from this branch. Using upstream's
+> URLs gets you the older scripts, which do not free flash space before installing.
 
 ## Installing Tailscale
 
@@ -42,7 +38,7 @@ On ER-X routers with limited flash storage (EdgeOS 3.0+), the `post-config.d/tai
 ```sh
 sudo bash
 mkdir -p /config/scripts/firstboot.d
-curl -o /config/scripts/firstboot.d/tailscale.sh https://raw.githubusercontent.com/jamesog/tailscale-edgeos/main/firstboot.d/tailscale.sh
+curl -o /config/scripts/firstboot.d/tailscale.sh https://raw.githubusercontent.com/Dude4Linux/tailscale-edgeos/EdgeOS_3xx/firstboot.d/tailscale.sh
 chmod 755 /config/scripts/firstboot.d/tailscale.sh
 /config/scripts/firstboot.d/tailscale.sh
 /config/scripts/post-config.d/tailscale.sh
@@ -63,7 +59,7 @@ chmod 755 /config/scripts/firstboot.d/tailscale.sh
    1. Fetch the override unit
       
       ```sh
-      curl -o /config/tailscale/systemd/tailscaled.service.d/before-ssh.conf https://raw.githubusercontent.com/jamesog/tailscale-edgeos/main/systemd/tailscaled.service.d/before-ssh.conf
+      curl -o /config/tailscale/systemd/tailscaled.service.d/before-ssh.conf https://raw.githubusercontent.com/Dude4Linux/tailscale-edgeos/EdgeOS_3xx/systemd/tailscaled.service.d/before-ssh.conf
       systemctl daemon-reload
       ```
    
