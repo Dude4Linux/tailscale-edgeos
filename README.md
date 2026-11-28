@@ -6,6 +6,18 @@ This was originally inspired by [lg](https://github.com/lg)'s [gist](https://gis
 
 **EdgeOS 3.0+ Note:** The scripts have been updated to handle the limited flash storage on ER-X routers. The `firstboot.d/tailscale.sh` script now automates several steps that were previously done manually, including installing the Tailscale repository, creating directories, configuring systemd units, and fixing certificate issues. The `post-config.d/tailscale.sh` script conserves space by removing old packages, cleaning the apt cache, and deleting the backup system image before installing Tailscale.
 
+> **Installing from the Dude4Linux fork?** The EdgeOS 3.0+ changes live on the
+> [`EdgeOS_3xx` branch](https://github.com/Dude4Linux/tailscale-edgeos/tree/EdgeOS_3xx)
+> of [Dude4Linux/tailscale-edgeos](https://github.com/Dude4Linux/tailscale-edgeos)
+> and have not been merged upstream yet. The `curl` commands below download from
+> `jamesog/tailscale-edgeos/main`, which does not include them. Replace
+> `jamesog/tailscale-edgeos/main` with `Dude4Linux/tailscale-edgeos/EdgeOS_3xx`
+> in each URL, for example:
+>
+> ```sh
+> curl -o /config/scripts/firstboot.d/tailscale.sh https://raw.githubusercontent.com/Dude4Linux/tailscale-edgeos/EdgeOS_3xx/firstboot.d/tailscale.sh
+> ```
+
 ## Installing Tailscale
 
 1. Download and run the `firstboot.d/tailscale.sh` script
