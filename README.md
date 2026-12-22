@@ -1,18 +1,20 @@
 # Tailscale on EdgeOS
 
+> **This is an independent fork.** It started from
+> [jamesog/tailscale-edgeos](https://github.com/jamesog/tailscale-edgeos) by James
+> O'Gorman and is now developed and maintained separately, with support for EdgeOS
+> 3.0+ and the ER-X that upstream has not merged.
+>
+> Please report bugs and request features on
+> [this repository's issues page](https://github.com/Dude4Linux/tailscale-edgeos/issues),
+> not upstream's. Use the install commands below: upstream's URLs get you the older
+> scripts, which do not free flash space before installing.
+
 This is a short guide for getting [Tailscale](https://tailscale.com/) running on the Ubiquiti EdgeRouter platform. EdgeOS 2.0+ is required to make use of the systemd unit file shipped by Tailscale. EdgeOS 3.0+ includes WireGuard support, but Tailscale ships its own tailored WireGuard implementation, requiring additional storage space.
 
 This was originally inspired by [lg](https://github.com/lg)'s [gist](https://gist.github.com/lg/6f80593bd55ca9c9cf886da169a972c3) and [joeshaw](https://github.com/joeshaw)'s [suggestion](https://gist.github.com/lg/6f80593bd55ca9c9cf886da169a972c3#gistcomment-3578594) of putting everything under `/config/tailscale` rather than directly in `/config`, however this guide uses Tailscale's Debian package repository instead of downloading the tarball and manually managing the files.
 
 **EdgeOS 3.0+ Note:** The scripts have been updated to handle the limited flash storage on ER-X routers. The `firstboot.d/tailscale.sh` script now automates several steps that were previously done manually, including installing the Tailscale repository, creating directories, configuring systemd units, and fixing certificate issues. The `post-config.d/tailscale.sh` script conserves space by removing old packages, cleaning the apt cache, and deleting the backup system image before installing Tailscale.
-
-> **About this fork:** This is the
-> [`EdgeOS_3xx` branch](https://github.com/Dude4Linux/tailscale-edgeos/tree/EdgeOS_3xx)
-> of [Dude4Linux/tailscale-edgeos](https://github.com/Dude4Linux/tailscale-edgeos),
-> a fork of [jamesog/tailscale-edgeos](https://github.com/jamesog/tailscale-edgeos)
-> with EdgeOS 3.0+ and ER-X support. Upstream has not merged these changes yet, so
-> the `curl` commands below download the scripts from this branch. Using upstream's
-> URLs gets you the older scripts, which do not free flash space before installing.
 
 ## Installing Tailscale
 
@@ -182,3 +184,14 @@ save && exit
 **Cause:** EdgeOS invokes dnsmasq with `--local-service` whenever `listen-on` is set. That flag tells dnsmasq to silently drop any query whose source address is not on one of the listed interfaces' directly-connected subnets. Packets arriving on `tailscale0` come from `100.64.0.0/10` source addresses that aren't on any switch/eth subnet, so they're dropped before dnsmasq generates a response — no ICMP, no REFUSED, just silence.
 
 **Fix:** Add `tailscale0` to the list of interfaces dnsmasq listens on — see step 4 under [Installing Tailscale](#installing-tailscale).
+
+## Issues and contributions
+
+Open an [issue](https://github.com/Dude4Linux/tailscale-edgeos/issues) to report a
+problem, including your router model, EdgeOS version and Tailscale version. Pull
+requests are welcome against the `EdgeOS_3xx` branch.
+
+## License and credits
+
+Released under the [MIT License](LICENSE). Original work copyright (c) 2021 James
+O'Gorman.
