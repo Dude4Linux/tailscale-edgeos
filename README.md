@@ -40,7 +40,7 @@ On ER-X routers with limited flash storage (EdgeOS 3.0+), the `post-config.d/tai
 ```sh
 sudo bash
 mkdir -p /config/scripts/firstboot.d
-curl -o /config/scripts/firstboot.d/tailscale.sh https://raw.githubusercontent.com/Dude4Linux/tailscale-edgeos/EdgeOS_3xx/firstboot.d/tailscale.sh
+curl -fsSL -o /config/scripts/firstboot.d/tailscale.sh https://raw.githubusercontent.com/Dude4Linux/tailscale-edgeos/EdgeOS_3xx/firstboot.d/tailscale.sh
 chmod 755 /config/scripts/firstboot.d/tailscale.sh
 /config/scripts/firstboot.d/tailscale.sh
 /config/scripts/post-config.d/tailscale.sh
@@ -61,7 +61,7 @@ chmod 755 /config/scripts/firstboot.d/tailscale.sh
    1. Fetch the override unit
       
       ```sh
-      curl -o /config/tailscale/systemd/tailscaled.service.d/before-ssh.conf https://raw.githubusercontent.com/Dude4Linux/tailscale-edgeos/EdgeOS_3xx/systemd/tailscaled.service.d/before-ssh.conf
+      curl -fsSL -o /config/tailscale/systemd/tailscaled.service.d/before-ssh.conf https://raw.githubusercontent.com/Dude4Linux/tailscale-edgeos/EdgeOS_3xx/systemd/tailscaled.service.d/before-ssh.conf
       systemctl daemon-reload
       ```
    
@@ -160,9 +160,21 @@ If you have a **certificate error** when upgrading, the `firstboot.d` script fix
 ```sh
 sudo -i
 sed -i 's|^mozilla\/DST_Root_CA_X3\.crt|!mozilla/DST_Root_CA_X3.crt|' /etc/ca-certificates.conf
-curl -sk https://letsencrypt.org/certs/isrgrootx1.pem -o /usr/local/share/ca-certificates/ISRG_Root_X1.crt
-update-ca-certificates --fresh
+curl -fsSLk https://letsencrypt.org/certs/isrgrootx1.pem -o /tmp/isrgrootx1.pem
+fp=$(openssl x509 -in /tmp/isrgrootx1.pem -noout -fingerprint -sha256 | cut -d= -f2)
+if [ "$fp" = "96:BC:EC:06:26:49:76:F3:74:60:77:9A:CF:28:C5:A7:CF:E8:A3:C0:AA:E1:1A:8F:FC:EE:05:C0:BD:DF:08:C6" ]; then
+  mv /tmp/isrgrootx1.pem /usr/local/share/ca-certificates/ISRG_Root_X1.crt
+  update-ca-certificates --fresh
+else
+  echo "Fingerprint mismatch, certificate not installed: $fp"
+  rm -f /tmp/isrgrootx1.pem
+fi
 ```
+
+The download has to skip TLS verification (`-k`), because the broken certificate store
+is the problem being fixed. The script installs the certificate only if its SHA-256
+fingerprint matches ISRG Root X1's published fingerprint, so a tampered download is
+rejected.
 
 ## Uninstalling
 
