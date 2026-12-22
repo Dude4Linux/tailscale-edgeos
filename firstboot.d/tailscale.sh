@@ -134,11 +134,14 @@ if ! echo \$pkg_status| grep -qF "install ok installed"; then
 		rm -f /config/data/firstboot/install-packages/tailscale*.deb
 		# cleanup apt packages to save space
 		apt -qy clean
+		# update the package lists first: if the repository can't be reached,
+		# set -e stops here and the backup system image is kept
+		apt-get update
 		# remove backup system image
 		# executes the 'delete system image' command and pipes 'yes' to it for confirmation
+		# (with no backup image it prints "There is no image to delete." and exits 0)
 		yes | /opt/vyatta/bin/vyatta-op-cmd-wrapper delete system image
-		# update & install tailscale
-		apt-get update
+		# install tailscale
 		apt-get -qy install tailscale && apt -qy clean
 		# since storage space on ER-X is limited, we can't keep a second copy
 	fi
