@@ -94,13 +94,30 @@ if [ -n "\$reload" ]; then
 fi
 
 KEYRING=/usr/share/keyrings/tailscale-stretch-stable.gpg
+KEYFILE=/config/tailscale/stretch.gpg
 
-if ! gpg --list-keys --with-colons --keyring \$KEYRING 2>/dev/null | grep -qF info@tailscale.com; then
+# True if keyring file \$1 exists and holds the Tailscale signing key
+has_key() {
+	[ -s "\$1" ] && gpg --no-default-keyring --keyring "\$1" --list-keys --with-colons 2>/dev/null | grep -qF info@tailscale.com
+}
+
+if ! has_key \$KEYRING; then
 	echo Installing Tailscale repository signing key
-	if [ ! -e /config/tailscale/stretch.gpg ]; then
-		curl -fsSL https://pkgs.tailscale.com/stable/debian/stretch.asc | gpg --dearmor > /config/tailscale/stretch.gpg
+	# Download the key unless a good copy is already saved. Write to a temporary
+	# file, so a failed download never leaves an empty key that stops later retries.
+	if ! has_key \$KEYFILE; then
+		rm -f \$KEYFILE \$KEYFILE.tmp
+		curl -fsSL https://pkgs.tailscale.com/stable/debian/stretch.asc | gpg --dearmor > \$KEYFILE.tmp || true
+		if has_key \$KEYFILE.tmp; then
+			mv \$KEYFILE.tmp \$KEYFILE
+		else
+			rm -f \$KEYFILE.tmp
+			echo "Could not download the Tailscale signing key; will retry next boot" >&2
+		fi
 	fi
-	cp /config/tailscale/stretch.gpg \$KEYRING
+	if [ -f \$KEYFILE ]; then
+		cp \$KEYFILE \$KEYRING
+	fi
 fi
 
 pkg_status=\$(dpkg-query -Wf '\${Status}' tailscale 2>/dev/null || true)
